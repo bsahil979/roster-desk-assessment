@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roster Desk</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="identity"><span class="mark" aria-hidden="true">▦</span><div>Roster Desk<small>Operations planning</small></div></div>
+    <nav aria-label="Workspace">
+      <button class="nav-item active" data-page="roster" aria-current="page"><span aria-hidden="true">▦</span> Monthly roster</button>
+      <button class="nav-item" data-page="settings"><span aria-hidden="true">⚙</span> Configuration</button>
+    </nav>
+    <div class="sidebar-note">Datastraw assessment</div>
+  </aside>
+  <main>
+    <header class="page-header">
+      <div><p class="eyebrow">WORKSPACE</p><h1 id="page-title">Monthly roster</h1></div>
+      <div class="header-actions" id="roster-actions">
+        <label class="month-label">Month <input id="month" type="month" value="2026-12" required></label>
+        <button class="primary" id="generate">Generate month</button>
+      </div>
+    </header>
+    <div id="notice" role="status"></div>
+    <section id="roster-page" aria-labelledby="page-title">
+      <div class="stats" id="stats"></div>
+      <details class="panel issue-panel" id="issue-panel">
+        <summary><strong>Monthly coverage issues</strong><span id="issue-count"></span></summary>
+        <div id="issue-list"></div>
+      </details>
+      <section class="panel">
+        <header class="section-head">
+          <div><h2>Schedule overview</h2><p>Choose a date or cell to inspect staffing and make changes.</p></div>
+          <div class="filters">
+            <label>View <select id="scope">
+              <option value="company">Company</option><option value="pod">Pod</option>
+              <option value="brand">Brand</option><option value="process">Process</option>
+              <option value="employee">Employee</option>
+            </select></label>
+            <label id="filter-label" hidden>Filter <select id="filter"></select></label>
+            <label class="check"><input id="issues-only" type="checkbox"> Gaps and conflicts</label>
+          </div>
+        </header>
+        <div class="scroll-table" tabindex="0" aria-label="Monthly roster table"><table id="matrix"></table></div>
+        <div class="legend">
+          <span><i class="dot good"></i> Working / covered</span>
+          <span><i class="dot bad"></i> Gap / conflict</span>
+          <span><i class="dot away"></i> Leave / comp-off</span>
+          <span><i class="dot idle"></i> Off / closed</span>
+        </div>
+      </section>
+      <section class="panel day-panel" id="day-panel">
+        <header class="section-head">
+          <div><h2 id="day-title">Day details</h2><p id="day-summary"></p></div>
+          <div class="header-actions"><button id="replan">Regenerate day</button><button class="primary" id="time-off">Edit time off</button></div>
+        </header>
+        <div id="day-details"></div>
+      </section>
+    </section>
+    <section id="settings-page" hidden aria-labelledby="page-title">
+      <section class="panel">
+        <header class="section-head"><div><h2>Coverage rules and assignments</h2>
+          <p>Set the shift, calendar, and staffing pool for each brand and process.</p></div></header>
+        <div class="section-body settings-content">
+          <form id="rule-form">
+            <label>Brand and process <select id="rule-service"></select></label>
+            <div class="form-row">
+              <label>Operating calendar <select id="rule-calendar">
+                <option value="every_day">Every day, including holidays</option>
+                <option value="no_holidays">Every day except holidays</option>
+                <option value="no_sundays_or_holidays">Sundays and holidays off</option>
+              </select></label>
+              <label>Shift <select id="rule-shift"></select></label>
+              <label>Default minimum <input id="rule-minimum" type="number" min="0" required></label>
+            </div>
+            <fieldset><legend>Daily minimum overrides</legend><div class="weekday-fields" id="rule-days"></div></fieldset>
+            <label>Eligible employees <select id="rule-eligible" multiple size="6"></select></label>
+            <div class="form-row"><button class="primary" type="submit">Save rule</button>
+              <button type="button" id="rule-remove">Remove rule</button></div>
+          </form>
+          <details>
+            <summary>Add a coverage rule</summary>
+            <form id="rule-add" class="inline-form">
+              <label>Brand <select id="new-rule-brand" required></select></label>
+              <label>Process <select id="new-rule-process" required></select></label>
+              <button type="submit">Create rule</button>
+            </form>
+          </details>
+        </div>
+      </section>
+      <section class="panel day-panel">
+        <header class="section-head"><div><h2>Manage team and calendars</h2>
+          <p>Maintain employees, pods, brands, processes, and public holidays.</p></div></header>
+        <div class="section-body settings-content">
+          <form id="catalog-form">
+            <div class="form-row">
+              <label>Record type <select id="catalog-type">
+                <option value="employees">Employee</option><option value="pods">Pod</option>
+                <option value="brands">Brand</option><option value="processes">Process</option>
+                <option value="holidays">Public holiday</option>
+              </select></label>
+              <label>Record <select id="catalog-record"></select></label>
+            </div>
+            <div id="catalog-fields"></div>
+            <div class="form-row"><button class="primary" type="submit">Save record</button>
+              <button type="button" id="catalog-remove" hidden>Remove record</button></div>
+          </form>
+          <details>
+            <summary>Advanced configuration</summary>
+            <form id="config-form" class="settings-content">
+              <label for="config-editor">Configuration JSON</label>
+              <textarea id="config-editor" rows="18" spellcheck="false" required></textarea>
+              <button class="primary" type="submit">Save configuration</button>
+            </form>
+          </details>
+        </div>
+      </section>
+    </section>
+  </main>
+  <dialog id="editor"><form id="editor-form">
+    <h2 id="editor-title"></h2><p id="editor-context"></p><div id="editor-fields"></div>
+    <div id="editor-error" role="alert"></div>
+    <div class="dialog-actions"><button type="button" id="editor-cancel">Cancel</button>
+      <button type="button" id="editor-unlock" hidden>Use automatic staffing</button>
+      <button type="submit" class="primary">Save change</button></div>
+  </form></dialog>
+</body>
+</html>
